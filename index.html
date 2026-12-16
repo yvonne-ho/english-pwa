@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>English Buddy · 英语口语练习</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#103b40">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f4;color:#192f35;font:18px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header,main{width:min(1080px,91%);margin:auto}header,.row,button{display:flex;align-items:center;gap:10px}header{height:88px;border-bottom:1px solid #dedfd7;font:bold 22px Arial;letter-spacing:-.7px}button{font:inherit;font-weight:600;cursor:pointer;background:#116659;color:white;border:0;border-radius:15px;padding:13px 18px;justify-content:center;touch-action:manipulation}button:active{transform:scale(.98)}button:disabled{opacity:.5}.link{background:transparent;color:#126558;margin-left:auto;padding:8px 0;font-size:16px}.soft{background:#e2f1ea;color:#135d52}h1,h2,p{margin:0}h1{font-size:clamp(32px,4vw,46px);letter-spacing:-1px;line-height:1.3;margin-bottom:10px}h2{font-size:24px}small,.muted{color:#566964}small{font-size:16px}.intro{margin:64px 0 34px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.card,section{background:white;border:1px solid #e1e3db;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 #18393408}.card{display:block;padding:0;color:inherit;text-align:left;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#92afa2}.art{display:block;width:100%;height:auto}.info{display:block;padding:22px}.info strong{display:block;font-size:24px}.info small{display:block;margin:3px 0 22px;font-weight:400;font-size:16px}.row{justify-content:space-between}.go{background:#116659;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;color:white}.count{font-size:16px;display:flex;align-items:center;gap:7px;color:#50625f}.note{text-align:center;margin:34px auto;color:#566964;font-size:16px}.practice{max-width:680px;padding:28px 0 70px}section{padding:22px;margin:16px 0;overflow-wrap:anywhere}.en{font:500 23px/1.45 Arial;margin:7px 0 14px}.task{background:#fff1cf;padding:14px;border-radius:12px}.bar{display:flex;gap:5px;margin-top:14px}.bar i{height:6px;background:#dde4de;border-radius:8px;flex:1}.bar .done{background:#167968}textarea{display:block;width:100%;font:20px/1.4 Arial;padding:13px;border:1px solid #9cafa8;border-radius:14px;margin:12px 0;resize:vertical}.actions{display:flex;gap:10px;margin-top:14px}.actions button{flex:1;padding:13px 6px}mark{background:#ffe2b6;color:inherit;border-radius:4px}.ref mark{background:#c3f0de}.ref{color:#106456}#status,#msg{color:#14665c;margin-top:8px;font-size:16px}[hidden]{display:none!important}
+@media(max-width:800px),(orientation:portrait){header{height:68px;font-size:20px}.intro{margin:28px 0 22px}.intro p{font-size:16px}.grid{grid-template-columns:1fr;gap:15px}.card{display:flex;position:relative;gap:0;justify-content:start}.art{width:34%;align-self:stretch;height:auto;min-height:138px}.info{padding:12px 10px 12px 15px}.info strong{font-size:20px}.info small{font-size:16px;margin:2px 0 12px}.go{position:absolute;right:12px;bottom:12px;width:30px;height:30px}.note{margin:22px auto;font-size:16px}.practice{padding-top:16px}section{padding:16px}.en{font-size:21px}}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-wrap:anywhere}
+button,textarea{min-height:44px;min-width:44px}
+.row,header{flex-wrap:wrap}
+header{height:auto;min-height:76px}
+.info,.card,.practice{min-width:0}
+.grid{grid-auto-columns:minmax(0,1fr)}
+@media(max-width:800px),(orientation:portrait){
+.grid{grid-template-columns:minmax(0,1fr)}
+.info{flex:1}.art{flex:none}.count{padding-right:32px}
+}
+</style>
+<header><svg width="39" height="39" viewBox="0 0 40 40"><path fill="#116659" d="M19 1C-1 1-4 23 6 31L4 39 15 36C44 42 48 1 19 1"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M10 17v5m6-10v15m7-18v20m6-14v9"/></svg>English Buddy<button class="link" id="back" hidden>‹ 返回选场景</button></header>
+<main></main>
+<script>
+let scenes=[]
+let Recognition
+try { Recognition=window.SpeechRecognition || window.webkitSpeechRecognition } catch {}
+let historyData={reviews:[],errors:[]}
+const storageKey='englishBuddy.v1'
+let temporary=false
+try {
+ const saved=JSON.parse(localStorage.getItem(storageKey))
+ if(Array.isArray(saved?.reviews)&&Array.isArray(saved.errors)) historyData=saved
+} catch {temporary=true}
+function save(){
+ try {
+  localStorage.setItem(storageKey,JSON.stringify(historyData))
+  temporary=false
+ } catch {temporary=true}
+}
+function entry(){
+ return {track:scene[0],number:round+1,date:new Date().toLocaleDateString('zh-CN')}
+}
+function progress(title,data){
+ const done=new Set(historyData.reviews.filter(r=>r.track===title).map(r=>r.number))
+ return data.filter((_,i)=>done.has(i+1)).length
+}
+function escapeHTML(value){
+ const span=document.createElement('span')
+ span.textContent=value
+ return span.innerHTML
+}
+function notebook(){
+ const {errors,reviews}=historyData
+ render(`<h1>错题本</h1><p>最近复习：${reviews.at(-1)?.date || '暂无记录'}</p>
+ <p class="muted">记录与参考说法不同的回答，有差异也可能说得对。</p>
+ ${errors.map(({answer,ref,track,date,number},i)=>{
+ const latest=reviews.slice().reverse().find(r=>r.track===track && r.number===number)
+ return `<section><div class="row"><b>${escapeHTML(track)} · 第 ${number} 轮</b>
+ <button class="link" onclick="removeError(${i})">删除</button></div>
+ <small>答题：${date} · 最近复习：${latest?.date || '暂无记录'}</small>
+ <p>你的原话</p><p class="en" lang="en">${escapeHTML(answer)}</p>
+ <div class="row"><b>参考说法</b><button class="link" onclick="speak(historyData.errors[${i}].ref)">🔊 听示范</button></div>
+ <p class="en ref" lang="en">${escapeHTML(ref)}</p></section>`
+ }).reverse().join('') || '<section>暂无错题</section>'}`)
+ $('back').onclick=home
+}
+function removeError(i){
+ historyData.errors.splice(i,1)
+ save()
+ notebook()
+}
+const main=document.querySelector('main'), $=id=>document.getElementById(id)
+const arrow='<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
+function art(i){
+ i%=3
+const bg=['#cce6da','#cfe5f4','#f8d7b4'][i],ink='#233e43'
+return `<svg class="art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:${bg}">
+<circle cx="210" cy="56" r="29" fill="#fff1ae"/><path fill="white" opacity=".8" d="M30 69q3-12 18-10 13-26 32-3 19-4 22 13M230 95q3-12 18-10 13-26 32-3 19-4 22 13"/>
+<ellipse cx="160" cy="215" rx="245" ry="70" fill="${['#93c3a1','#9ebfcd','#df9e73'][i]}"/>
+<g stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+${[
+`<path fill="#fff6dc" d="M95 98h130v65H95z"/><path fill="#e88156" d="M160 62V24l32 7-32 8M82 98l78-47 78 47z"/><circle cx="160" cy="79" r="9" fill="white"/><path d="M160 74v6h4" fill="none"/><path fill="#41676a" d="M143 162v-30a17 17 0 0 1 34 0v30"/>${[100,123,187,210].map(x=>`<rect x="${x}" y="99" width="10" height="62" fill="#faf0cd"/>`).join('')}<path fill="#fff6dc" d="M90 160h140v8H90zM83 168h154v8H83z"/>`,
+`<path fill="#77abc4" d="M84 103h152v63H84z"/><path fill="#fffaf0" d="M117 60h86v106h-86zM111 51h98v10h-98z"/><path fill="#ef7965" d="M153 71h14v12h12v14h-12v12h-14V97h-12V83h12z"/><path fill="#6095ac" d="M136 166v-42h48v42zM160 125v40"/><path stroke-width="9" d="M99 118h4m-4 19h4m114-19h4m-4 19h4"/><path fill="#fff" d="M128 166h64v8h-64z"/>`,
+`<ellipse cx="160" cy="169" rx="81" ry="10" fill="#bf7858" stroke="none"/><path fill="#fff4d9" fill-rule="evenodd" d="M196 92q50-17 45 18-3 27-49 34v-14q33-5 34-21 0-11-25-3z"/><path fill="#f9ae59" d="M95 84h114q-1 76-40 81h-33q-39-7-41-81z"/><ellipse cx="152" cy="84" rx="57" ry="12" fill="#fff4d9"/><ellipse cx="152" cy="86" rx="47" ry="8" fill="#884f38"/><path fill="#fff4d9" stroke="none" d="M152 145q-29-20-16-28 10-6 16 5 7-11 16-5 13 8-16 28"/><path stroke="white" stroke-width="6" fill="none" d="M132 61q-14-12 0-23m23 21q-14-12 0-28m23 30q-14-12 0-23"/>`][i]}
+${i===2?'': [69,251].map(x=>`<ellipse cx="${x}" cy="125" rx="18" ry="34" fill="#549578"/><path d="M${x} 127v44"/>`).join('')}
+<path d="M47 176h226"/></g></svg>`}
+let scene,round,answers,rec,timer,voice
+const rows=()=>scene[3], current=()=>rows()[round]
+function stop(){
+ clearTimeout(timer)
+ const old=rec;rec=null
+ try{old?.abort()}catch{}
+ voice=null
+ try{window.speechSynthesis?.cancel()}catch{}
+ if($('mic')) $('mic').textContent='开始说话'
+}
+function render(html,practice=true){
+ stop();main.className=practice?'practice':''
+ $('back').hidden=!practice
+ main.innerHTML=html+'<div id="msg" role="status"></div>'
+ if(temporary) $('msg').textContent='本机存储不可用，最新记录仅在本页保留。'
+ window.scrollTo(0,0)
+}
+function home(){
+ render(`<div class="intro"><h1>今天想练什么？</h1><p class="muted">选一个生活场景，听一句，说一句，再跟着参考说法练一遍。</p><button class="link" onclick="notebook()">错题本 · ${historyData.errors.length} 条 ›</button></div><div class="grid">${scenes.map(([title,desc,,data],i)=>`<button class="card" onclick="start(${i})">${art(i)}<span class="info"><strong>${escapeHTML(title)}</strong><small>${escapeHTML(desc)}</small><span class="row"><span class="count"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h14v11H9l-5 4v-4H3zM6 7h8M6 10h5"/></svg>已完成 ${progress(title,data)}/${data.length}</span><span class="go">${arrow}</span></span></span></button>`).join('')}</div><p class="note">支持语音和打字输入 · 学习记录仅存本机</p>`,false)
+}
+function leave(){if(round>=rows().length||confirm('返回后会清除本次练习，确定返回吗？'))home()}
+function start(i){$('back').onclick=leave;scene=scenes[i];round=0;answers=[];turn()}
+function speak(line){
+ stop()
+ const failed=()=>{$('msg').textContent='暂时无法朗读，请阅读英文台词。'}
+ try{
+ if(!window.speechSynthesis || !window.SpeechSynthesisUtterance)return failed()
+ const u=voice=new SpeechSynthesisUtterance(line)
+ u.lang='en-US';u.rate=.95
+ u.onerror=()=>{if(voice===u)failed()}
+ speechSynthesis.speak(u)
+ }catch{failed()}
+}
+function turn(){
+ const [line,task]=current()
+ render(`<div class="row"><b>${escapeHTML(scene[0])}</b><small>第 ${round+1} / ${rows().length} 轮</small></div><div class="bar">${rows().map((_,j)=>'<i class="'+(j<=round?'done':'')+'"></i>').join('')}</div>
+ <section><div class="row"><small>${escapeHTML(scene[2])}</small><button class="link" onclick="speak(current()[0])">🔊 重听</button></div><p class="en" lang="en">${escapeHTML(line)}</p><div class="task">${escapeHTML(task)}</div></section><div id="feedback"></div><div id="input"></div><div id="next"></div>`)
+ input(false);speak(line)
+}
+function input(retry){
+ $('input').innerHTML=`<section><b>${retry?'照着参考说法再练一次':'轮到你了'}</b><textarea lang="en" aria-label="英文回答" rows="2" id="answer" placeholder="在这里输入英文…"></textarea><div id="status" role="status"></div><div class="actions"><button class="soft" id="mic" onclick="listen()">开始说话</button><button onclick="submitAnswer(${retry})">${retry?'检查复述':'提交回答'}</button></div></section>`
+ if(!Recognition){$('mic').hidden=true;$('status').textContent='当前浏览器不支持语音识别，请打字练习。'}
+}
+function listen(){
+ if(rec){try{rec.stop();return}catch{stop();return}}
+ stop()
+ const status=$('status'),field=$('answer')
+ function fail(){stop();status.textContent='未能识别，请打字输入或重试。';field.focus()}
+ try{
+ const r=rec=new Recognition()
+ r.lang='en-US';r.interimResults=true
+ $('mic').textContent='停止录音';status.textContent='正在听…'
+ let heard=false
+ r.onresult=e=>{
+ if(rec!==r)return
+ const s=Array.from(e.results,x=>x[0].transcript).join(' ').trim()
+ if(s){heard=true;field.value=s}
+ }
+ r.onerror=()=>{if(rec===r)fail()}
+ r.onend=()=>{if(rec!==r)return;stop();status.textContent=heard?'请核对转写后提交。':'没有听清，请重试或打字。'}
+ timer=setTimeout(()=>{if(rec===r)fail()},30000)
+ r.start()
+ }catch{fail()}
+}
+const words=s=>s.toLowerCase().replace(/['’]/g,'').match(/[a-z0-9]+/g)||[]
+function compare(id,s,other){
+ const pool=words(other),box=$(id)
+ let hits=0
+ for(const part of s.split(/([a-zA-Z0-9]+(?:['’][a-zA-Z0-9]+)*)/)){
+ const w=words(part)[0],idx=pool.indexOf(w)
+ if(w&&idx<0){const m=document.createElement('mark');m.textContent=part;box.append(m)}
+ else{if(idx>=0){hits++;pool.splice(idx,1)}box.append(part)}
+ }
+ return hits
+}
+function submitAnswer(retry){
+ const s=$('answer').value.trim(),ref=current()[2]
+ stop()
+ if(!words(s).length){$('status').textContent='请先用英文回答。';return}
+ if(words(s).join(' ')!==words(ref).join(' ')){
+  historyData.errors.push({...entry(),answer:s,ref})
+  save()
+ }
+ if(retry){
+ $('input').innerHTML='<section><small>你的复述</small><p class="en" id="repeat"></p><b id="result"></b></section>'
+ const score=2*compare('repeat',s,ref)/(words(s).length+words(ref).length)
+ $('result').textContent=score>=.85?'很棒！用词和参考说法很接近。':score>=.55?'不错！已经说出了不少关键词，再练一次吧。':'完成了一次尝试！可以先听一遍，再分段跟读。'
+ }else{
+ answers[round]=s
+ $('input').innerHTML=''
+ $('feedback').innerHTML=`<section><small>你的原话</small><p class="en" id="mine"></p><div class="row"><b>参考说法</b><button class="link" onclick="speak(current()[2])">🔊 听示范</button></div><p class="en ref" id="ref"></p><p>${escapeHTML(current()[3])}</p><small>底色标出不同用词，有差异也可能说得对。</small></section>`
+ compare('mine',s,ref);compare('ref',ref,s)
+ }
+ $('next').innerHTML=`<div class="actions"><button class="soft" onclick="repeatTurn()">再说一遍</button><button onclick="advance()">${round===rows().length-1?'查看总结':'下一轮'} ${arrow}</button></div>`
+ $(retry?'input':'feedback').scrollIntoView({block:'nearest'})
+}
+function repeatTurn(){
+ stop();input(true);$('next').innerHTML='<button class="link" onclick="advance()">跳过复述 ›</button>'
+ $('input').scrollIntoView({block:'nearest'})
+}
+function advance(){
+ historyData.reviews.push(entry())
+ save()
+ if(++round<rows().length){turn();return}
+ render(`<h1>练习完成！</h1><p>${escapeHTML(scene[0])} · 共 ${answers.length} 轮</p><div class="actions"><button onclick="copyLog()">复制练习记录</button></div><div id="copyStatus" role="status"></div>${answers.map((_,i)=>`<section><small>第 ${i+1} 轮 · 你的原话</small><p class="en" id="a${i}"></p><small>参考说法</small><p class="en ref">${rows()[i][2]}</p></section>`).join('')}<button onclick="home()">返回选场景</button>`)
+ answers.forEach((s,i)=>$('a'+i).textContent=s)
+}
+async function copyLog(){
+ const log=[scene[0],...answers.map((a,i)=>`第 ${i+1} 轮\n对方：${rows()[i][0]}\n任务：${rows()[i][1]}\n我的原话：${a}\n参考说法：${rows()[i][2]}`)].join('\n\n')
+ const box=$('copyStatus')
+ try{await navigator.clipboard.writeText(log)}
+ catch{
+ box.innerHTML='<p>请长按下方记录，选择全部并复制。</p><textarea rows="5" readonly aria-label="练习记录"></textarea>'
+ const t=box.lastChild;t.value=log;t.focus();t.select();t.setSelectionRange(0,log.length)
+ try{if(!document.execCommand('copy'))return}catch{return}
+ }
+ box.textContent='已复制整场练习记录。'
+}
+async function loadContent(){
+ try{
+  const response=await fetch('./content.json',{cache:'no-store'})
+  if(!response.ok)throw Error()
+  scenes=await response.json()
+  home()
+ }catch{
+  render('<section>无法加载练习内容，请检查网络后重试。<button onclick="loadContent()">重试</button></section>',false)
+ }
+}
+if('serviceWorker' in navigator){
+ try{navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch{}
+}
+loadContent()
+</script>
+</html>

@@ -1,0 +1,131 @@
+[
+  [
+    "大学选课",
+    "和大学顾问讨论选课",
+    "学业顾问",
+    [
+      [
+        "Hi! What can I help you with today?",
+        "告诉顾问，你想请她帮忙选第一学期的课。",
+        "I'd like some help choosing classes for my first semester.",
+        "help 后接动词 -ing，可以说明需要哪方面的帮助。"
+      ],
+      [
+        "Sure! Do you have a major in mind?",
+        "说你在考虑心理学，但还没决定。",
+        "I'm thinking about majoring in psychology, but I haven't decided yet.",
+        "major in 后面接专业名称。"
+      ],
+      [
+        "You could start with Intro to Psychology. How does that sound?",
+        "表示感兴趣，问有没有先修课要求。",
+        "That sounds interesting. Are there any prerequisites?",
+        "prerequisites 指修这门课前必须满足的条件。"
+      ],
+      [
+        "No, it's open to everyone. What days work best for you?",
+        "说你周一和周三上午有空。",
+        "I'm free on Monday and Wednesday mornings.",
+        "用复数 mornings 表示每周固定的上午。"
+      ],
+      [
+        "There's a section at ten on those days. Would that work?",
+        "说时间合适，再问第一学期建议修多少学分。",
+        "That works for me. How many credits would you recommend for my first semester?",
+        "That works for me 是确认时间合适的常用说法。"
+      ],
+      [
+        "I'd suggest twelve to start. Would you like me to show you how to register?",
+        "接受帮助并感谢顾问。",
+        "Yes, please. I'd really appreciate that.",
+        "I'd really appreciate that 可以表达对对方主动帮忙的感谢。"
+      ]
+    ]
+  ],
+  [
+    "VA 诊所改约",
+    "在前台更改预约时间",
+    "诊所前台",
+    [
+      [
+        "Good morning! How can I help you?",
+        "告诉前台，你想改一下预约时间。",
+        "I'd like to reschedule my appointment.",
+        "reschedule 一个词就能表达重新安排时间。"
+      ],
+      [
+        "Of course. When is your current appointment?",
+        "说原来的预约是这周五下午两点。",
+        "It's this Friday at two in the afternoon.",
+        "this Friday 前面通常省略 on。"
+      ],
+      [
+        "What day would you prefer instead?",
+        "问能不能改到下周二上午。",
+        "Could we move it to next Tuesday morning?",
+        "move it to 后接新的时间，很适合改约。"
+      ],
+      [
+        "I have an opening at eight. Does that work?",
+        "说八点有点早，问有没有晚一点的。",
+        "Eight is a little early for me. Do you have anything later?",
+        "a little 可以让拒绝听起来更委婉。"
+      ],
+      [
+        "We also have ten thirty that morning.",
+        "选十点半，并确认还是同一位医生。",
+        "I'll take ten thirty. Will I still be seeing the same doctor?",
+        "I'll take 后面接时间，表示选定这个时段。"
+      ],
+      [
+        "Yes, you're all set for next Tuesday at ten thirty. Anything else?",
+        "请对方发一条确认短信并道谢。",
+        "Could you text me a confirmation? Thanks so much.",
+        "text 可以直接作动词，表示发短信。"
+      ]
+    ]
+  ],
+  [
+    "咖啡店点单",
+    "点杯咖啡，聊聊近况",
+    "咖啡师",
+    [
+      [
+        "Hey there! What can I get started for you?",
+        "点一杯中杯冰拿铁。",
+        "Can I get a medium iced latte, please?",
+        "Can I get 是美国咖啡店常见的点单开场。"
+      ],
+      [
+        "Sure! Is whole milk okay?",
+        "问能否换成燕麦奶。",
+        "Could I get oat milk instead?",
+        "句末的 instead 表示换成另一种选择。"
+      ],
+      [
+        "Absolutely. Would you like any flavor in that?",
+        "想加香草糖浆，但只要一泵。",
+        "Just one pump of vanilla syrup, please.",
+        "用 pump 表示按一次糖浆泵的量。"
+      ],
+      [
+        "You got it. Is that for here or to go?",
+        "说要带走，再加一个蓝莓松饼。",
+        "To go, please. Could I also get a blueberry muffin?",
+        "also 放在 get 前，自然地引出追加的餐点。"
+      ],
+      [
+        "Sure thing. Any fun plans for today?",
+        "说你要去参观大学校园，有点紧张。",
+        "I'm going on a campus tour today. I'm a little nervous.",
+        "go on a campus tour 是参加校园参观的常用搭配。"
+      ],
+      [
+        "That's exciting! Good luck today. Can I get a name for the order?",
+        "谢谢对方，说订单写 May 就好。",
+        "Thanks! You can put it under May.",
+        "under 加名字表示用这个名字登记。"
+      ]
+    ]
+  ]
+]
