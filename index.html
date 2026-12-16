@@ -131,6 +131,7 @@ function turn(){
 function input(retry){
  $('input').innerHTML=`<section><b>${retry?'照着参考说法再练一次':'轮到你了'}</b><textarea lang="en" aria-label="英文回答" rows="2" id="answer" placeholder="在这里输入英文…"></textarea><div id="status" role="status"></div><div class="actions"><button class="soft" id="mic" onclick="listen()">开始说话</button><button onclick="submitAnswer(${retry})">${retry?'检查复述':'提交回答'}</button></div></section>`
  if(!Recognition){$('mic').hidden=true;$('status').textContent='当前浏览器不支持语音识别，请打字练习。'}
+ else if(window.navigator.standalone||matchMedia('(display-mode: standalone)').matches){$('status').textContent='小提示：主屏幕模式下 App 内录音受苹果限制，点输入框、用键盘上的麦克风听写，一样能练。'}
 }
 function listen(){
  if(rec){try{rec.stop();return}catch{stop();return}}
@@ -147,7 +148,7 @@ function listen(){
  const s=Array.from(e.results,x=>x[0].transcript).join(' ').trim()
  if(s){heard=true;field.value=s}
  }
- r.onerror=()=>{if(rec===r)fail()}
+ r.onerror=e=>{if(rec!==r)return;if(e&&(e.error==='not-allowed'||e.error==='service-not-allowed')){stop();status.textContent='iPhone 限制了 App 内录音：请点输入框，用键盘上的麦克风听写输入，再点提交。';field.focus()}else fail()}
  r.onend=()=>{if(rec!==r)return;stop();status.textContent=heard?'请核对转写后提交。':'没有听清，请重试或打字。'}
  timer=setTimeout(()=>{if(rec===r)fail()},30000)
  r.start()

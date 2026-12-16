@@ -1,4 +1,4 @@
-const CACHE = 'english-pwa-v1'
+const CACHE = 'english-pwa-v2'
 const shell = ['index.html','manifest.webmanifest','icon-180.png','icon-192.png',
   'icon-512.png','icon-maskable-512.png','content.json']
 const url = path => new URL(path, self.registration.scope).href
